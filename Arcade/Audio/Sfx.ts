@@ -5,6 +5,7 @@ import { midiToHz, SynthEvent } from "./Synth";
 export type SfxName =
   | 'tap' | 'click' | 'explode'
   | 'place' | 'placeOther' | 'drop' | 'flip' | 'match' | 'mismatch' | 'reveal' | 'flag' | 'error' | 'hint' | 'newGame' | 'correct' | 'wrong'
+  | 'slide' | 'merge' | 'eat' | 'pop' | 'whack' | 'bonus' | 'deal' | 'chip'
   | 'win' | 'lose' | 'draw';
 
 
@@ -112,6 +113,69 @@ export const synthesized: Partial<Record<SfxName, { length: number, events: Synt
   wrong: {
     length: 0.3,
     events: [blip(0, 60, 0.12, 0.45, 'pulse50', 55), blip(0.12, 55, 0.12, 0.4, 'pulse50', 50)],
+  },
+
+  // A board of tiles sliding
+  slide: {
+    length: 0.2,
+    events: [
+      { start: 0, dur: 0.09, freq: 2500, wave: 'noise', vol: 0.18, attack: 0.01, decay: 0.07, sustain: 0.2, release: 0.05 },
+      { start: 0, dur: 0.08, freq: 330, freqEnd: 480, wave: 'triangle', vol: 0.18, decay: 0.07, sustain: 0.2, release: 0.04 },
+    ],
+  },
+
+  // Two tiles joining, pass a pitch option for bigger tiles
+  merge: {
+    length: 0.35,
+    events: [blip(0, 72, 0.05, 0.45, 'pulse25'), blip(0.05, 79, 0.14, 0.45, 'pulse25'), blip(0.05, 91, 0.1, 0.12, 'triangle')],
+  },
+
+  // The snake eats
+  eat: {
+    length: 0.2,
+    events: [blip(0, 83, 0.04, 0.4, 'pulse50', 90), blip(0.05, 90, 0.07, 0.35, 'pulse50')],
+  },
+
+  // Something pops up out of a hole
+  pop: {
+    length: 0.2,
+    events: [{ start: 0, dur: 0.09, freq: 280, freqEnd: 760, wave: 'sine', vol: 0.4, decay: 0.08, sustain: 0.2, release: 0.04 }],
+  },
+
+  // A mallet bonk
+  whack: {
+    length: 0.3,
+    events: [
+      { start: 0, dur: 0.1, freq: 260, freqEnd: 70, wave: 'triangle', vol: 0.95, decay: 0.09, sustain: 0, release: 0.08 },
+      { start: 0, dur: 0.03, freq: 3500, wave: 'noise', vol: 0.3, decay: 0.02, sustain: 0, release: 0.03 },
+      blip(0.03, 64, 0.08, 0.2, 'pulse50', 48),
+    ],
+  },
+
+  // A bonus, higher and brighter than match
+  bonus: {
+    length: 0.6,
+    events: [blip(0, 84, 0.07, 0.4), blip(0.07, 88, 0.07, 0.4), blip(0.14, 91, 0.07, 0.4), blip(0.21, 96, 0.25, 0.4), blip(0.21, 100, 0.25, 0.15, 'triangle')],
+  },
+
+  // A card being dealt
+  deal: {
+    length: 0.2,
+    events: [
+      { start: 0, dur: 0.05, freq: 7000, wave: 'noise', vol: 0.3, attack: 0.004, decay: 0.04, sustain: 0.1, release: 0.04 },
+      { start: 0.01, dur: 0.05, freq: 190, freqEnd: 120, wave: 'triangle', vol: 0.3, decay: 0.04, sustain: 0, release: 0.04 },
+    ],
+  },
+
+  // Poker chips clacking
+  chip: {
+    length: 0.25,
+    events: [
+      { start: 0, dur: 0.025, freq: 4800, wave: 'noise', vol: 0.35, decay: 0.015, sustain: 0, release: 0.02 },
+      blip(0, 96, 0.03, 0.22, 'pulse12'),
+      { start: 0.05, dur: 0.025, freq: 5400, wave: 'noise', vol: 0.3, decay: 0.015, sustain: 0, release: 0.02 },
+      blip(0.05, 100, 0.04, 0.2, 'pulse12'),
+    ],
   },
 
   win: {

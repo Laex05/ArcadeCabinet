@@ -107,3 +107,33 @@ export function hueColor(hue: number): Color {
 
   return new Color(0.35 + (r * 0.65), 0.35 + (g * 0.65), 0.35 + (b * 0.65), 1);
 }
+
+
+export type ArrowDirection = 'left' | 'right' | 'up' | 'down';
+
+/**
+ * Draws a solid arrow (a triangle head and a stem) centered on a point, so direction buttons do not depend on font glyphs
+ * @param size width and height of the arrow in pixels
+ */
+export function drawArrow(element: UIElement, cx: number, cy: number, direction: ArrowDirection, size: number, color: Color) {
+  const s = size / 2;
+
+  // Drawn pointing right, then turned
+  const head: [number, number][] = [[0, -s * 0.8], [s, 0], [0, s * 0.8]];
+  const stem: [number, number][] = [[-s, -s * 0.28], [0.05 * s, -s * 0.28], [0.05 * s, s * 0.28], [-s, s * 0.28]];
+
+  const turn = ([x, y]: [number, number]): Vector2 => {
+    switch (direction) {
+      case 'right': return new Vector2(cx + x, cy + y);
+      case 'left': return new Vector2(cx - x, cy - y);
+      case 'up': return new Vector2(cx + y, cy - x);
+      case 'down': return new Vector2(cx - y, cy + x);
+    }
+  };
+
+  [head, stem].forEach((shape) => {
+    const points = shape.map(turn);
+
+    element.draw.polygon(points, points.map(() => color));
+  });
+}

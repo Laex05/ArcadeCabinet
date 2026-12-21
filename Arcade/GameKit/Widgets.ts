@@ -4,6 +4,7 @@ import { RayHit } from "../../Yuu API/Raycast";
 import { MenuPage } from "../../Yuu API/UI/Menu";
 import { MenuLayer } from "../../Yuu API/UI/MenuLayer";
 import { ArcadeAudio } from "../Audio/ArcadeAudio";
+import { ArrowDirection, drawArrow } from "./Shapes";
 
 
 /**
@@ -138,4 +139,33 @@ export function setText(layer: MenuLayer, text: string) {
 export function setEnabled(layer: MenuLayer, isEnabled: boolean) {
   layer.click.isClickable = isEnabled;
   layer.tint.set(isEnabled ? new Color(1, 1, 1, 1) : new Color(1, 1, 1, 0.35));
+}
+
+
+/**
+ * Creates a square button that shows an arrow (drawn as a shape, so it does not depend on the font)
+ * @param pos center in UV
+ * @param scale size in UV
+ */
+export function createArrowButton(
+  page: MenuPage,
+  name: string,
+  direction: ArrowDirection,
+  pos: Vector2,
+  scale: Vector2,
+  onClick: () => void,
+): MenuLayer {
+  const layer = page.createLayer(name);
+
+  setupButton(layer, '', pos, scale, () => { onClick(); }, 32, 18);
+
+  const container = layer.containers[0];
+  const sizePx = Math.min(scale.x, scale.y) * 1024 * 0.5;
+
+  container.text = undefined;
+  container.customDrawFunctions.push((p, element, style) => {
+    drawArrow(element, p.x, p.y, direction, sizePx, style.text.color);
+  });
+
+  return layer;
 }

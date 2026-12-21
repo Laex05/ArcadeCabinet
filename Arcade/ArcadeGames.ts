@@ -7,6 +7,10 @@ import { createHangman } from "./Games/Hangman/HangmanGame";
 import { createMemoryMatch } from "./Games/MemoryMatch/MemoryMatchGame";
 import { createFourInARow } from "./Games/FourInARow/FourInARowGame";
 import { createHiddenHazards } from "./Games/HiddenHazards/HiddenHazardsGame";
+import { createGame4096 } from "./Games/Game4096/Game4096Game";
+import { createSnake } from "./Games/Snake/SnakeGame";
+import { createWhackAGhoul } from "./Games/WhackAGhoul/WhackAGhoulGame";
+import { createBlackjack } from "./Games/Blackjack/BlackjackGame";
 import { createSudoku } from "./Games/Sudoku/SudokuGame";
 import { createGridGlow } from "./Games/GridGlow/GridGlowGame";
 import { createTicTacToe } from "./Games/TicTacToe/TicTacToeGame";
@@ -27,10 +31,10 @@ export const ArcadeGames: ArcadeGameDef[] = [
   makeGame('hidden-hazards', 'Hidden Hazards', 'Clear the field without a bang.', ArcadeIcons.hiddenHazards, createHiddenHazards),
   makeGame('sudoku', 'Sudoku', 'Fill the grid. No repeats.', ArcadeIcons.sudoku, createSudoku),
 
-  makeGame('blackjack', 'Blackjack', 'Beat the dealer to 21.', ArcadeIcons.blackjack),
-  makeGame('4096', '4096', 'Slide, merge, reach 4096.', ArcadeIcons.game4096),
-  makeGame('snake', 'Snake', 'Eat, grow, do not crash.', ArcadeIcons.snake),
-  makeGame('whack-a-ghoul', 'Whack-a-ghoul', 'Bonk the ghouls, fast.', ArcadeIcons.whackAGhoul),
+  makeGame('blackjack', 'Blackjack', 'Beat the dealer to 21.', ArcadeIcons.blackjack, createBlackjack),
+  makeGame('4096', '4096', 'Slide, merge, reach 4096.', ArcadeIcons.game4096, createGame4096),
+  makeGame('snake', 'Snake', 'Eat, grow, do not crash.', ArcadeIcons.snake, createSnake),
+  makeGame('whack-a-ghoul', 'Whack-a-ghoul', 'Bonk the ghouls, fast.', ArcadeIcons.whackAGhoul, createWhackAGhoul),
 ];
 
 

@@ -164,8 +164,16 @@ export class MenuLayer extends AtomicObject {
     /**
      * Set this function, then when isClickable is true, your function is called on release.
      * Note: to clear, just set the function to an empty function call, eg. `() => {}`
+     * Note: isWithinBounds when false means the user moved the cursor out of the clickable area.
      */
-    onRelease: (lastUV: Vector2) => { },
+    onRelease: (lastUV: Vector2, isWithinBounds: boolean) => { },
+    
+    /**
+     * Set this function, then when isClickable is true, your function is called on click and on every frame update while held.
+     * Note: to clear, just set the function to an empty function call, eg. `() => {}`
+     * Note: isWithinBounds when false means the user moved the cursor out of the clickable area.
+     */
+    onHeld: (rayHit: RayHit, isWithinBounds: boolean) => { },
   }
 }
 

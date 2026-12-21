@@ -5,6 +5,9 @@ import { setupLabel, topMarginForCenter } from "./GameKit/Widgets";
 import { createCodebreaker } from "./Games/Codebreaker/CodebreakerGame";
 import { createHangman } from "./Games/Hangman/HangmanGame";
 import { createMemoryMatch } from "./Games/MemoryMatch/MemoryMatchGame";
+import { createFourInARow } from "./Games/FourInARow/FourInARowGame";
+import { createHiddenHazards } from "./Games/HiddenHazards/HiddenHazardsGame";
+import { createSudoku } from "./Games/Sudoku/SudokuGame";
 import { createGridGlow } from "./Games/GridGlow/GridGlowGame";
 import { createTicTacToe } from "./Games/TicTacToe/TicTacToeGame";
 
@@ -15,14 +18,14 @@ import { createTicTacToe } from "./Games/TicTacToe/TicTacToeGame";
  */
 export const ArcadeGames: ArcadeGameDef[] = [
   makeGame('tic-tac-toe', 'Tic-Tac-Toe', 'Beat the AI. Or tie it.', ArcadeIcons.ticTacToe, createTicTacToe),
-  makeGame('four-in-a-row', 'Four In A Row', 'Drop discs, connect four.', ArcadeIcons.fourInARow),
+  makeGame('four-in-a-row', 'Four In A Row', 'Drop discs, connect four.', ArcadeIcons.fourInARow, createFourInARow),
   makeGame('memory-match', 'Memory Match', 'Flip cards and find the pairs.', ArcadeIcons.memoryMatch, createMemoryMatch),
   makeGame('grid-glow', 'Grid Glow', 'Turn every light off.', ArcadeIcons.gridGlow, createGridGlow),
 
   makeGame('codebreaker', 'Codebreaker', 'Crack the hidden color code.', ArcadeIcons.codebreaker, createCodebreaker),
   makeGame('hangman', 'Hangman', 'Guess the word before it is too late.', ArcadeIcons.hangman, createHangman),
-  makeGame('hidden-hazards', 'Hidden Hazards', 'Clear the field without a bang.', ArcadeIcons.hiddenHazards),
-  makeGame('sudoku', 'Sudoku', 'Fill the grid. No repeats.', ArcadeIcons.sudoku),
+  makeGame('hidden-hazards', 'Hidden Hazards', 'Clear the field without a bang.', ArcadeIcons.hiddenHazards, createHiddenHazards),
+  makeGame('sudoku', 'Sudoku', 'Fill the grid. No repeats.', ArcadeIcons.sudoku, createSudoku),
 
   makeGame('blackjack', 'Blackjack', 'Beat the dealer to 21.', ArcadeIcons.blackjack),
   makeGame('4096', '4096', 'Slide, merge, reach 4096.', ArcadeIcons.game4096),

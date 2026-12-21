@@ -1,6 +1,7 @@
 import { Color } from "../../../Yuu API/Basic Types/Color";
 import { Vector2 } from "../../../Yuu API/Basic Types/Vector2";
 import { MenuLayer } from "../../../Yuu API/UI/MenuLayer";
+import { ArcadeAudio } from "../../Audio/ArcadeAudio";
 import { GameContext, GameInstance } from "../../GameKit/GameTypes";
 import { GridLayout } from "../../GameKit/Layout";
 import { fillRoundedRect, GameColors, strokeCircle, withAlpha } from "../../GameKit/Shapes";
@@ -135,6 +136,7 @@ export function createGridGlow(ctx: GameContext): GameInstance {
 
     press(lights, index);
     moves++;
+    ArcadeAudio.playSfx('place', { pitch: 0.9 + (0.04 * (index % 5)) });
 
     affectedCells(index).forEach((cell) => {
       paintCell(cell);
@@ -160,6 +162,7 @@ export function createGridGlow(ctx: GameContext): GameInstance {
 
     if (solution && solution.length > 0) {
       hintCell = solution[0];
+      ArcadeAudio.playSfx('hint');
 
       hintRing.containers[0].position = grid.cellCenter(hintCell % gridSize, Math.floor(hintCell / gridSize));
       hintRing.visibility.set(true);
@@ -179,6 +182,7 @@ export function createGridGlow(ctx: GameContext): GameInstance {
   function win() {
     isPlaying = false;
     setEnabled(hintButton, false);
+    ArcadeAudio.playSfx('win');
 
     setText(status, 'All lights out in ' + moves + ' moves!');
     status.tint.set(GameColors.good);

@@ -2,6 +2,7 @@ import { Color } from "../../../Yuu API/Basic Types/Color";
 import { Vector2 } from "../../../Yuu API/Basic Types/Vector2";
 import { MenuLayer } from "../../../Yuu API/UI/MenuLayer";
 import { UIDrawFunction } from "../../../Yuu API/UI/UI";
+import { ArcadeAudio } from "../../Audio/ArcadeAudio";
 import { GameContext, GameInstance } from "../../GameKit/GameTypes";
 import { GridLayout } from "../../GameKit/Layout";
 import { fillRoundedRect, GameColors, strokeCircle, strokeRoundedRect, withAlpha } from "../../GameKit/Shapes";
@@ -121,6 +122,7 @@ export function createTicTacToe(ctx: GameContext): GameInstance {
 
   function place(cell: number, mark: Mark) {
     board[cell] = mark;
+    ArcadeAudio.playSfx(mark === playerMark ? 'place' : 'placeOther');
 
     const layer = marks[cell];
 
@@ -152,6 +154,9 @@ export function createTicTacToe(ctx: GameContext): GameInstance {
     if (turn === 'player' && board[cell] === '') {
       place(cell, playerMark);
     }
+    else if (turn !== 'over' && board[cell] !== '') {
+      ArcadeAudio.playSfx('error');
+    }
   }
 
   function scheduleAIMove() {
@@ -172,14 +177,17 @@ export function createTicTacToe(ctx: GameContext): GameInstance {
 
     if (result === 'win') {
       score.wins++;
+      ArcadeAudio.playSfx('win');
       setStatus('You win!', GameColors.good);
     }
     else if (result === 'loss') {
       score.losses++;
+      ArcadeAudio.playSfx('lose');
       setStatus('AI wins', GameColors.bad);
     }
     else {
       score.draws++;
+      ArcadeAudio.playSfx('draw');
       setStatus("It's a draw", GameColors.gold);
     }
 

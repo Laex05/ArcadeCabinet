@@ -77,9 +77,11 @@ export class Menu extends AtomicObject {
 
   private clickedLayer: MenuLayer | undefined;
   private lastUV: Vector2 | undefined;
+  private isLastUVWithinClickableArea = false;
 
   private onRayClick(rayHit: RayHit) {
     if (rayHit.uv) {
+      this.lastUV = rayHit.uv;
       this.updateClickedLayer(rayHit.uv);
 
       if (this.clickedLayer) {
@@ -91,23 +93,29 @@ export class Menu extends AtomicObject {
   }
 
   private onRayHeld(rayHit: RayHit) {
-    // Need to implement this in a way that allows containers to get held callbacks, but also if no container move the menu
-    this.lastUV = rayHit.uv;
+    if (rayHit.uv && this.clickedLayer?.click.isClickable) {
+      const overThisLayer = this.getClickedLayer(rayHit.uv);
+      this.isLastUVWithinClickableArea = (overThisLayer === this.clickedLayer);
+
+      this.clickedLayer.click.onHeld(rayHit, this.isLastUVWithinClickableArea);
+    }
   }
 
   private onRayRelease() {
-    if (this.lastUV) {
-      this.updateClickedLayer(this.lastUV);
-
-      if (this.clickedLayer) {
-        if (this.clickedLayer.click.isClickable) {
-          this.clickedLayer.click.onRelease(this.lastUV);
-        }
-      }
+    if (this.lastUV && this.clickedLayer?.click.isClickable) {
+      this.clickedLayer.click.onRelease(this.lastUV, this.isLastUVWithinClickableArea);
     }
   }
 
   private updateClickedLayer(uv: Vector2) {
+    this.clickedLayer = this.getClickedLayer(uv);
+  }
+
+  private getClickedLayer(uv: Vector2): MenuLayer | undefined {
+    this.lastUV = uv;
+
+    let layerClicked: MenuLayer | undefined;
+
     const layersPriorityQueue: PriorityQueue<MenuLayer> = new PriorityQueue<MenuLayer>(false);
 
     const layers: MenuLayer[] = [...this.nonPageLayers];
@@ -122,9 +130,7 @@ export class Menu extends AtomicObject {
       }
     });
 
-    this.clickedLayer = undefined;
-
-    while (this.clickedLayer === undefined && layersPriorityQueue.getLength() > 0) {
+    while (layerClicked === undefined && layersPriorityQueue.getLength() > 0) {
       const layer = layersPriorityQueue.removeNext();
 
       if (layer) {
@@ -133,11 +139,13 @@ export class Menu extends AtomicObject {
           const distanceVec = uv.subtract(container.position);
 
           if (Math.abs(distanceVec.x) < (container.scale.x / 2) && Math.abs(distanceVec.y) < (container.scale.y / 2)) {
-            this.clickedLayer = layer[1];
+            layerClicked = layer[1];
           }
         }
       }
     }
+
+    return layerClicked;
   }
 
   /**
@@ -221,6 +229,10 @@ export class Menu extends AtomicObject {
     this.pages.forEach((page) => {
       arrayUtils.removeItemFromArray(page.layers, layer);
     });
+
+    if (this.clickedLayer === layer) {
+      this.clickedLayer = undefined;
+    }
   }
 
   /**

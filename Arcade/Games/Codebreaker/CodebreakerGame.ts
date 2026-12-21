@@ -2,6 +2,7 @@ import { Color } from "../../../Yuu API/Basic Types/Color";
 import { Vector2 } from "../../../Yuu API/Basic Types/Vector2";
 import { UIElement } from "../../../Yuu API/UI/UI";
 import { MenuLayer } from "../../../Yuu API/UI/MenuLayer";
+import { ArcadeAudio } from "../../Audio/ArcadeAudio";
 import { GameContext, GameInstance } from "../../GameKit/GameTypes";
 import { GridLayout, px } from "../../GameKit/Layout";
 import { drawCenteredText, fillDisc, fillRoundedRect, GameColors, strokeCircle, strokeRoundedRect, withAlpha } from "../../GameKit/Shapes";
@@ -88,6 +89,7 @@ export function createCodebreaker(ctx: GameContext): GameInstance {
     const slot = Math.floor(((localX - pegX(0)) / 80) + 0.5);
 
     if (slot >= 0 && slot < codeLength && round.clearSlot(slot)) {
+      ArcadeAudio.playSfx('click');
       refreshCurrentRow();
     }
   };
@@ -118,6 +120,7 @@ export function createCodebreaker(ctx: GameContext): GameInstance {
     const cell = rayHit.uv ? palette.cellAt(rayHit.uv) : undefined;
 
     if (cell && round.place(cell.column)) {
+      ArcadeAudio.playSfx('place', { pitch: 0.85 + (cell.column * 0.08) });
       refreshCurrentRow();
     }
   };
@@ -212,6 +215,8 @@ export function createCodebreaker(ctx: GameContext): GameInstance {
     const row = round.history.length;
 
     if (!round.submit()) {
+      ArcadeAudio.playSfx('error');
+
       return;
     }
 
@@ -223,6 +228,16 @@ export function createCodebreaker(ctx: GameContext): GameInstance {
     else {
       revealed = true;
       secretLayer.redraw();
+    }
+
+    if (round.status === 'won') {
+      ArcadeAudio.playSfx('win');
+    }
+    else if (round.status === 'lost') {
+      ArcadeAudio.playSfx('lose');
+    }
+    else {
+      ArcadeAudio.playSfx('correct');
     }
 
     updateStatus();

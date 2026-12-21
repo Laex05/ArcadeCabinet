@@ -3,6 +3,7 @@ import { Vector2 } from "../../Yuu API/Basic Types/Vector2";
 import { RayHit } from "../../Yuu API/Raycast";
 import { MenuPage } from "../../Yuu API/UI/Menu";
 import { MenuLayer } from "../../Yuu API/UI/MenuLayer";
+import { ArcadeAudio } from "../Audio/ArcadeAudio";
 
 
 /**
@@ -62,7 +63,10 @@ export function setupButton(
   };
 
   layer.click.isClickable = true;
-  layer.click.onClick = onClick;
+  layer.click.onClick = (rayHit) => {
+    ArcadeAudio.playSfx('tap');
+    onClick(rayHit);
+  };
 }
 
 

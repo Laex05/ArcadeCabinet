@@ -81,3 +81,29 @@ export function strokeCircle(element: UIElement, cx: number, cy: number, radius:
 export function drawCenteredText(element: UIElement, cx: number, cy: number, text: string, fontSize: number, color: Color, boxWidth: number = 400) {
   element.draw.text(new Vector2(cx - (boxWidth / 2), cy - (4 + (fontSize / 2))), text, 'Center', boxWidth, fontSize, 1, 0, color, undefined, 0);
 }
+
+
+/**
+ * How far an emoji sits below where ordinary text of the same size would, as a fraction of the font size.
+ * Emoji glyphs have a taller ascent, so drawing them like normal text leaves them in the lower half of the space.
+ */
+export const emojiOffsetEm = 0.26;
+
+/**
+ * Draws an emoji centered on a point (compensates for the emoji font's taller ascent)
+ */
+export function drawCenteredEmoji(element: UIElement, cx: number, cy: number, emoji: string, fontSize: number, boxWidth: number = 400) {
+  drawCenteredText(element, cx, cy - (emojiOffsetEm * fontSize), emoji, fontSize, Color.white, boxWidth);
+}
+
+
+/**
+ * A bright color for a hue from 0 to 1 (red, yellow, green, cyan, blue, magenta, back to red), good for rainbow celebrations
+ */
+export function hueColor(hue: number): Color {
+  const h = ((hue % 1) + 1) % 1 * 6;
+  const x = 1 - Math.abs((h % 2) - 1);
+  const [r, g, b] = h < 1 ? [1, x, 0] : h < 2 ? [x, 1, 0] : h < 3 ? [0, 1, x] : h < 4 ? [0, x, 1] : h < 5 ? [x, 0, 1] : [1, 0, x];
+
+  return new Color(0.35 + (r * 0.65), 0.35 + (g * 0.65), 0.35 + (b * 0.65), 1);
+}

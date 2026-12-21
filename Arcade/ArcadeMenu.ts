@@ -6,10 +6,16 @@ import { DrawUtils } from "../Yuu API/UI/DrawUtils";
 import { Menu, MenuPage } from "../Yuu API/UI/Menu";
 import { MenuLayer } from "../Yuu API/UI/MenuLayer";
 import { MenuStyle } from "../Yuu API/UI/MenuStyle";
+import { ArcadeAudio } from "./Audio/ArcadeAudio";
 import { ArcadeGames } from "./ArcadeGames";
 import { GameTimers } from "./GameKit/GameTimers";
 import { ArcadeGameDef, ArcadeLayout, GameContext, GameInstance } from "./GameKit/GameTypes";
-import { setupButton, setupLabel, topMarginForCenter } from "./GameKit/Widgets";
+import { createSlider, Slider } from "./GameKit/Slider";
+import { setText, setupButton, setupLabel, topMarginForCenter, createLabel } from "./GameKit/Widgets";
+import { createSprite, setSpriteDraw } from "./GameKit/Sprites";
+import { withAlpha } from "./GameKit/Shapes";
+import { Color } from "../Yuu API/Basic Types/Color";
+import { UIElement } from "../Yuu API/UI/UI";
 
 
 const homeTitle = 'ARCADE';
@@ -89,12 +95,19 @@ export class ArcadeMenu {
     styleContainer.scale = new Vector2(0.06, 0.055);
     styleContainer.customDrawFunctions.push(...DrawUtils.drawInstructions.palletIcon(17, 2, false));
     styleLayer.click.isClickable = true;
-    styleLayer.click.onClick = () => { this.cycleStyle(); };
+    styleLayer.click.onClick = () => {
+      ArcadeAudio.playSfx('click');
+      this.cycleStyle();
+    };
 
     this.homePage = this.buildHomePage();
 
     this.menu.drawLayers();
     this.homePage.redrawThisPage();
+
+    ArcadeAudio.setPosition(pos);
+    ArcadeAudio.playMusic('home');
+    ArcadeAudio.warmUpSfx();
   }
 
   /**
@@ -103,6 +116,8 @@ export class ArcadeMenu {
   setScreenPose(pos: Vector3, rot: Quaternion) {
     this.menu.entity.pos = pos;
     this.menu.entity.rot = rot;
+
+    ArcadeAudio.setPosition(pos);
   }
 
   private cycleStyle() {
@@ -144,13 +159,52 @@ export class ArcadeMenu {
       container.customDrawFunctions.push(game.icon);
 
       layer.click.isClickable = true;
-      layer.click.onClick = () => { this.launch(game); };
+      layer.click.onClick = () => {
+        ArcadeAudio.playSfx('tap');
+        this.launch(game);
+      };
     });
 
-    const footer = page.createLayer('Footer');
-    setupLabel(footer, 'Pick a game', new Vector2(0.5, 0.958), new Vector2(0.6, 0.04), 26, { alphaMultiplier: 0.6 });
+    this.buildVolumeControls(page);
 
     return page;
+  }
+
+  /** Speaker button, volume slider and percentage along the bottom of the home screen */
+  private buildVolumeControls(page: MenuPage) {
+    const rowY = 0.958;
+
+    const speaker = createSprite(page, 'Speaker', new Vector2(0.085, rowY), 64);
+    speaker.click.isClickable = true;
+    speaker.click.onClick = () => {
+      ArcadeAudio.setMuted(!ArcadeAudio.isMuted);
+      ArcadeAudio.playSfx('click');
+    };
+
+    const percent = createLabel(page, 'VolumePercent', '', new Vector2(0.745, rowY), new Vector2(0.14, 0.045), 28);
+
+    const slider: Slider = createSlider(page, 'Volume', new Vector2(0.43, rowY), 500, ArcadeAudio.volume, 20, (value) => {
+      ArcadeAudio.setVolume(value);
+
+      // Dragging the slider up from the bottom also un-mutes
+      if (ArcadeAudio.isMuted && value > 0) {
+        ArcadeAudio.setMuted(false);
+      }
+    }, () => {
+      ArcadeAudio.playSfx('click');
+    });
+
+    // The speaker, slider and text always follow the real volume, whoever changed it
+    const refresh = () => {
+      const level = ArcadeAudio.isMuted ? 0 : ArcadeAudio.volume;
+
+      slider.setValue(ArcadeAudio.volume);
+      setText(percent, ArcadeAudio.isMuted ? 'Muted' : Math.round(ArcadeAudio.volume * 100) + '%');
+      setSpriteDraw(speaker, (pos, element) => { drawSpeaker(element, pos.x, pos.y, level); });
+    };
+
+    refresh();
+    ArcadeAudio.onVolumeChanged(() => { refresh(); });
   }
 
   private launch(game: ArcadeGameDef) {
@@ -185,6 +239,8 @@ export class ArcadeMenu {
 
     this.active = { def: game, page: page, timers: timers, instance: instance };
 
+    ArcadeAudio.playMusic(game.id);
+
     this.homePage.setPageVisibility(false, false);
     this.setTitle(game.title);
     this.backLayer.visibility.set(true);
@@ -217,7 +273,43 @@ export class ArcadeMenu {
     this.backLayer.visibility.set(false);
     this.setTitle(homeTitle);
 
+    ArcadeAudio.playMusic('home');
+
     // Redraws too, because the style may have been changed while a game was open
     this.homePage.redrawThisPage();
+  }
+}
+
+
+/** A speaker icon: waves for the loudness (none when muted, with a cross) */
+function drawSpeaker(element: UIElement, x: number, y: number, level: number) {
+  const white = Color.white;
+
+  // Body and cone
+  element.draw.polygon(
+    [new Vector2(x - 20, y - 8), new Vector2(x - 10, y - 8), new Vector2(x + 2, y - 20), new Vector2(x + 2, y + 20), new Vector2(x - 10, y + 8), new Vector2(x - 20, y + 8)],
+    [white, white, white, white, white, white],
+  );
+
+  if (level <= 0) {
+    element.draw.singleLine(new Vector2(x + 10, y - 10), new Vector2(x + 28, y + 10), new Color(1, 0.5, 0.5, 1), 4);
+    element.draw.singleLine(new Vector2(x + 10, y + 10), new Vector2(x + 28, y - 10), new Color(1, 0.5, 0.5, 1), 4);
+
+    return;
+  }
+
+  const waves = level < 0.34 ? 1 : (level < 0.67 ? 2 : 3);
+
+  for (let wave = 1; wave <= waves; wave++) {
+    const radius = 8 + (wave * 7);
+    const points: Vector2[] = [];
+
+    for (let i = 0; i <= 8; i++) {
+      const angle = (-Math.PI / 3) + ((i / 8) * ((2 * Math.PI) / 3));
+
+      points.push(new Vector2(x + 4 + (Math.cos(angle) * radius), y + (Math.sin(angle) * radius)));
+    }
+
+    element.draw.polyLine(points, [withAlpha(white, 0.9)], 3);
   }
 }

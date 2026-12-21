@@ -3,6 +3,7 @@ import { Vector2 } from "../../../Yuu API/Basic Types/Vector2";
 import { Words } from "../../../Yuu API/Basic Types/Words";
 import { MenuLayer } from "../../../Yuu API/UI/MenuLayer";
 import { UIElement } from "../../../Yuu API/UI/UI";
+import { ArcadeAudio } from "../../Audio/ArcadeAudio";
 import { GameContext, GameInstance } from "../../GameKit/GameTypes";
 import { GridLayout, px } from "../../GameKit/Layout";
 import { drawCenteredText, fillRoundedRect, GameColors, strokeCircle, strokeRoundedRect, withAlpha } from "../../GameKit/Shapes";
@@ -19,7 +20,7 @@ const levelOrder: Level[] = ['Easy', 'Normal', 'Hard'];
 // 9 x 3 cells hold the 26 letters, the last cell is empty
 const keyboard = new GridLayout(0.5, 0.775, 9, 3, 84, 10);
 
-const gallowsPos = new Vector2(0.5, 0.355);
+const gallowsPos = new Vector2(0.5, 0.39);
 const gallowsSizePx = 300;
 
 const wordPos = new Vector2(0.5, 0.585);
@@ -166,6 +167,10 @@ export function createHangman(ctx: GameContext): GameInstance {
   function guess(letter: string) {
     const result = round.guess(letter);
 
+    if (result === 'repeat') {
+      ArcadeAudio.playSfx('error');
+    }
+
     if (result === 'ignored' || result === 'repeat') {
       return;
     }
@@ -179,12 +184,16 @@ export function createHangman(ctx: GameContext): GameInstance {
     keyboardLayer.redraw();
     updateLives();
 
+    ArcadeAudio.playSfx(result === 'correct' ? 'correct' : 'wrong');
+
     if (round.status === 'won') {
+      ArcadeAudio.playSfx('win');
       streak++;
       status.tint.set(GameColors.good);
       setText(status, 'You got it!' + (streak > 1 ? '    Streak ' + streak : ''));
     }
     else if (round.status === 'lost') {
+      ArcadeAudio.playSfx('lose');
       streak = 0;
       status.tint.set(GameColors.bad);
       setText(status, 'Out of lives. The word was ' + round.word.toUpperCase());

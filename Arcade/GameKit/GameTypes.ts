@@ -44,6 +44,12 @@ export type GameContext = {
 
 
 export type GameInstance = {
+  /**
+   * Called once the page is drawn and visible. Do the initial game setup here (start the first round, hide sprites that should
+   * start hidden), because showing a page makes every layer on it visible again, which would undo anything hidden earlier.
+   */
+  onShown?: () => void,
+
   /** Called when leaving the game, before the page is deleted. Timers are cancelled automatically. */
   dispose: () => void,
 };

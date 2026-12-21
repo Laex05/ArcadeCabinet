@@ -190,6 +190,15 @@ export class ArcadeMenu {
     this.backLayer.visibility.set(true);
 
     page.redrawThisPage();
+
+    try {
+      instance.onShown?.();
+    }
+    catch (error) {
+      console.log('Arcade: ' + game.title + ' failed while starting: ' + String(error));
+
+      this.exitToHome();
+    }
   }
 
   private exitToHome() {

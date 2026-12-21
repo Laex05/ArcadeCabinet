@@ -2,6 +2,11 @@ import { Vector2 } from "../Yuu API/Basic Types/Vector2";
 import { ArcadeIcons } from "./ArcadeIcons";
 import { ArcadeGameDef, GameContext, GameInstance } from "./GameKit/GameTypes";
 import { setupLabel, topMarginForCenter } from "./GameKit/Widgets";
+import { createCodebreaker } from "./Games/Codebreaker/CodebreakerGame";
+import { createHangman } from "./Games/Hangman/HangmanGame";
+import { createMemoryMatch } from "./Games/MemoryMatch/MemoryMatchGame";
+import { createGridGlow } from "./Games/GridGlow/GridGlowGame";
+import { createTicTacToe } from "./Games/TicTacToe/TicTacToeGame";
 
 
 /**
@@ -9,13 +14,13 @@ import { setupLabel, topMarginForCenter } from "./GameKit/Widgets";
  * To replace a placeholder with a real game, pass a `create` function as the last argument of `makeGame`.
  */
 export const ArcadeGames: ArcadeGameDef[] = [
-  makeGame('tic-tac-toe', 'Tic-Tac-Toe', 'Beat the AI. Or tie it.', ArcadeIcons.ticTacToe),
+  makeGame('tic-tac-toe', 'Tic-Tac-Toe', 'Beat the AI. Or tie it.', ArcadeIcons.ticTacToe, createTicTacToe),
   makeGame('four-in-a-row', 'Four In A Row', 'Drop discs, connect four.', ArcadeIcons.fourInARow),
-  makeGame('memory-match', 'Memory Match', 'Flip cards and find the pairs.', ArcadeIcons.memoryMatch),
-  makeGame('grid-glow', 'Grid Glow', 'Turn every light off.', ArcadeIcons.gridGlow),
+  makeGame('memory-match', 'Memory Match', 'Flip cards and find the pairs.', ArcadeIcons.memoryMatch, createMemoryMatch),
+  makeGame('grid-glow', 'Grid Glow', 'Turn every light off.', ArcadeIcons.gridGlow, createGridGlow),
 
-  makeGame('codebreaker', 'Codebreaker', 'Crack the hidden color code.', ArcadeIcons.codebreaker),
-  makeGame('hangman', 'Hangman', 'Guess the word before it is too late.', ArcadeIcons.hangman),
+  makeGame('codebreaker', 'Codebreaker', 'Crack the hidden color code.', ArcadeIcons.codebreaker, createCodebreaker),
+  makeGame('hangman', 'Hangman', 'Guess the word before it is too late.', ArcadeIcons.hangman, createHangman),
   makeGame('hidden-hazards', 'Hidden Hazards', 'Clear the field without a bang.', ArcadeIcons.hiddenHazards),
   makeGame('sudoku', 'Sudoku', 'Fill the grid. No repeats.', ArcadeIcons.sudoku),
 

@@ -68,6 +68,13 @@ export class ArcadeMenu {
     // The screen lives inside a cabinet, so there is nothing to close
     this.menu.setCloseButtonVisibility(false);
 
+    // The cabinet bezel frames the screen, so the rounded outline around the whole menu is switched off (the fill stays)
+    const backgroundLayer = this.menu.getLayer('Background');
+
+    if (backgroundLayer) {
+      backgroundLayer.containers[0].styleOverrides = { border: { width: 0, alphaMultiplier: 0 } };
+    }
+
     this.titleLayer = this.menu.createLayer('Title', false);
     setupLabel(this.titleLayer, homeTitle, new Vector2(0.5, ArcadeLayout.headerCenterY), new Vector2(0.56, 0.09), 64);
 
@@ -75,11 +82,12 @@ export class ArcadeMenu {
     setupButton(this.backLayer, 'Home', new Vector2(0.115, ArcadeLayout.headerCenterY), new Vector2(0.17, 0.075), () => { this.exitToHome(); }, 34);
     this.backLayer.visibility.set(false);
 
+    // Small palette icon in the bottom right corner. Games must keep that corner free (see ArcadeLayout.contentBottomY).
     const styleLayer = this.menu.createLayer('Style', false);
     const styleContainer = styleLayer.containers[0];
-    styleContainer.position = new Vector2(0.925, ArcadeLayout.headerCenterY);
-    styleContainer.scale = new Vector2(0.08, 0.08);
-    styleContainer.customDrawFunctions.push(...DrawUtils.drawInstructions.palletIcon(28, 3, false));
+    styleContainer.position = new Vector2(ArcadeLayout.styleButton.x, ArcadeLayout.styleButton.y);
+    styleContainer.scale = new Vector2(0.06, 0.055);
+    styleContainer.customDrawFunctions.push(...DrawUtils.drawInstructions.palletIcon(17, 2, false));
     styleLayer.click.isClickable = true;
     styleLayer.click.onClick = () => { this.cycleStyle(); };
 

@@ -15,7 +15,10 @@ export const ArcadeLayout = {
 
   /** Games should keep their content between these two Y values */
   contentTopY: 0.15,
-  contentBottomY: 0.985,
+  contentBottomY: 0.94,
+
+  /** The palette (style) button. Keep the bottom right corner below contentBottomY free for it. */
+  styleButton: { x: 0.945, y: 0.955 },
 };
 
 

@@ -162,48 +162,52 @@ export class ArcadeCabinet {
     this.box(at(0.07, 0.52, 0.373), new Vector3(0.05, 0.015, 0.01), color.yellow, { glow: 1.5 });
     this.box(at(0, 0.4, 0.373), new Vector3(0.09, 0.05, 0.01), color.trim);
 
-    // Upper cabinet (the hood the screen is mounted on)
-    this.box(at(0, 1.42, -0.175), new Vector3(width, 0.98, 0.55), color.body, { solid: true });
+    // Upper cabinet (the hood the screen is mounted on). Sits exactly on the lower cabinet (y 0.92) and is a few mm
+    // narrower, every part uses a slightly different width so no two side faces are ever coplanar (that causes z-fighting).
+    this.box(at(0, 1.415, -0.26), new Vector3(width - 0.004, 0.99, 0.38), color.body, { solid: true });
   }
 
   private buildControlDeck() {
     // Tilted so the surface faces up and toward the player (higher at the back, lower at the front)
-    const deck: Pose = { pos: new Vector3(0, 0.955, 0.22), rot: rotX(degToRad(12)) };
+    const deck: Pose = { pos: new Vector3(0, 0.955, 0.2), rot: rotX(degToRad(12)) };
 
-    this.box(deck, new Vector3(width, 0.07, 0.64), color.deck, { solid: true });
+    // 2cm wider than the cabinet on each side so it overhangs instead of sharing a side plane with the body
+    this.box(deck, new Vector3(width + 0.04, 0.07, 0.74), color.deck, { solid: true });
 
     // Front lip hanging down from the deck, with a neon edge along the top of the deck front
-    this.box(compose(deck, at(0, -0.075, 0.31)), new Vector3(width, 0.08, 0.02), color.trim);
-    this.box(compose(deck, at(0, 0.037, 0.31)), new Vector3(width - 0.02, 0.012, 0.012), color.cyan, { glow: 2 });
+    this.box(compose(deck, at(0, -0.075, 0.36)), new Vector3(width + 0.04, 0.08, 0.02), color.trim);
+    this.box(compose(deck, at(0, 0.037, 0.36)), new Vector3(width, 0.012, 0.012), color.cyan, { glow: 2 });
 
+    // Controls live in deck space between z = 0.05 (just in front of the screen) and z = 0.33 (just behind the front lip)
     // Joystick
-    this.box(compose(deck, at(-0.25, 0.038, 0.02)), new Vector3(0.11, 0.008, 0.11), color.trim);
-    this.box(compose(deck, at(-0.25, 0.09, 0.02)), new Vector3(0.014, 0.1, 0.014), color.stick);
-    this.ball(compose(deck, at(-0.25, 0.16, 0.02)), 0.055, color.red, 0.6);
+    this.box(compose(deck, at(-0.25, 0.038, 0.17)), new Vector3(0.11, 0.008, 0.11), color.trim);
+    this.box(compose(deck, at(-0.25, 0.092, 0.17)), new Vector3(0.014, 0.1, 0.014), color.stick);
+    this.ball(compose(deck, at(-0.25, 0.16, 0.17)), 0.055, color.red, 0.6);
 
     // Six action buttons in two rows, half sunk into the deck so they look like domes
     const topRow = [color.red, color.yellow, color.green];
     const bottomRow = [color.blue, color.white, color.magenta];
 
     topRow.forEach((buttonColor, i) => {
-      this.ball(compose(deck, at(0 + (i * 0.1), 0.035, -0.07)), 0.05, buttonColor, 0.8);
+      this.ball(compose(deck, at(0 + (i * 0.1), 0.035, 0.11)), 0.05, buttonColor, 0.8);
     });
 
     bottomRow.forEach((buttonColor, i) => {
-      this.ball(compose(deck, at(0.04 + (i * 0.1), 0.035, 0.06)), 0.05, buttonColor, 0.8);
+      this.ball(compose(deck, at(0.05 + (i * 0.1), 0.035, 0.23)), 0.05, buttonColor, 0.8);
     });
 
     // Start buttons
-    this.box(compose(deck, at(-0.05, 0.04, 0.23)), new Vector3(0.04, 0.012, 0.025), color.white, { glow: 0.5 });
-    this.box(compose(deck, at(0.05, 0.04, 0.23)), new Vector3(0.04, 0.012, 0.025), color.white, { glow: 0.5 });
+    this.box(compose(deck, at(-0.05, 0.04, 0.31)), new Vector3(0.04, 0.012, 0.025), color.white, { glow: 0.5 });
+    this.box(compose(deck, at(0.05, 0.04, 0.31)), new Vector3(0.04, 0.012, 0.025), color.white, { glow: 0.5 });
   }
 
   private buildScreenAssembly() {
     // The fascia, bezel and screen all live in screenFrame space, where the Menu plane is at z = 0 facing +Z
     const half = screenSize / 2;
 
-    // Mounting slab behind the screen, and a near black backing so the see-through menu background looks like a monitor
-    this.box(compose(screenFrame, at(0, 0, -0.06)), new Vector3(width, 0.9, 0.06), color.body);
+    // Mounting slab behind the screen. It is deep (35cm) so its back sits inside the hood and the sides of the
+    // tilted fascia are solid, instead of an open wedge. A near black backing makes the see-through menu look like a monitor.
+    this.box(compose(screenFrame, at(0, 0, -0.205)), new Vector3(width - 0.008, 0.9, 0.35), color.body);
     this.box(compose(screenFrame, at(0, 0, -0.0175)), new Vector3(screenSize + 0.02, screenSize + 0.02, 0.025), color.screenBack);
 
     // Black bezel around the screen, standing slightly proud of it
@@ -214,13 +218,16 @@ export class ArcadeCabinet {
     this.box(compose(screenFrame, at(0, half + (bezel / 2), 0.01)), new Vector3(screenSize, bezel, 0.04), color.trim);
     this.box(compose(screenFrame, at(0, -(half + (bezel / 2)), 0.01)), new Vector3(screenSize, bezel, 0.04), color.trim);
 
-    // Thin neon line just outside the screen edge
+    // Thin neon line around the screen edge. The side pieces run the full height (corners included) and the top / bottom
+    // pieces fit exactly between them, so no two neon pieces overlap. They are sunk 0.5mm into the bezel so the
+    // inner face is hidden, and stand proud of it.
     const neon = 0.008;
+    const neonEdge = half + 0.0045;
 
-    this.box(compose(screenFrame, at(-(half + (neon / 2)), 0, 0.022)), new Vector3(neon, screenSize + (neon * 2), 0.012), color.magenta, { glow: 2 });
-    this.box(compose(screenFrame, at(half + (neon / 2), 0, 0.022)), new Vector3(neon, screenSize + (neon * 2), 0.012), color.magenta, { glow: 2 });
-    this.box(compose(screenFrame, at(0, half + (neon / 2), 0.022)), new Vector3(screenSize, neon, 0.012), color.magenta, { glow: 2 });
-    this.box(compose(screenFrame, at(0, -(half + (neon / 2)), 0.022)), new Vector3(screenSize, neon, 0.012), color.magenta, { glow: 2 });
+    this.box(compose(screenFrame, at(-neonEdge, 0, 0.03)), new Vector3(neon, screenSize + 0.017, 0.012), color.magenta, { glow: 2 });
+    this.box(compose(screenFrame, at(neonEdge, 0, 0.03)), new Vector3(neon, screenSize + 0.017, 0.012), color.magenta, { glow: 2 });
+    this.box(compose(screenFrame, at(0, neonEdge, 0.03)), new Vector3(screenSize + 0.001, neon, 0.012), color.magenta, { glow: 2 });
+    this.box(compose(screenFrame, at(0, -neonEdge, 0.03)), new Vector3(screenSize + 0.001, neon, 0.012), color.magenta, { glow: 2 });
   }
 
   private buildMarquee() {
@@ -243,7 +250,7 @@ export class ArcadeCabinet {
 
     this.marqueeUI = ui;
 
-    const sign = this.plane(at(0, 2.01, 0.052), width - 0.08, (width - 0.08) / 4);
+    const sign = this.plane(at(0, 2.01, 0.055), width - 0.08, (width - 0.08) / 4);
     sign.mesh.ui.set(ui);
   }
 
@@ -253,14 +260,14 @@ export class ArcadeCabinet {
     this.box(at((width / 2) - 0.01, 0.55, 0.352), new Vector3(0.015, 0.72, 0.015), color.cyan, { glow: 2 });
 
     // Long strips down both sides
-    this.box(at(-(width / 2) - 0.003, 1.05, -0.15), new Vector3(0.006, 1.7, 0.03), color.magenta, { glow: 1.5 });
-    this.box(at((width / 2) + 0.003, 1.05, -0.15), new Vector3(0.006, 1.7, 0.03), color.magenta, { glow: 1.5 });
+    this.box(at(-(width / 2) - 0.001, 1.05, -0.3), new Vector3(0.006, 1.7, 0.03), color.magenta, { glow: 1.5 });
+    this.box(at((width / 2) + 0.001, 1.05, -0.3), new Vector3(0.006, 1.7, 0.03), color.magenta, { glow: 1.5 });
   }
 }
 
 
 // The screen center in cabinet space, tilted back 10 degrees (a negative rotation around X leans the top away from the player)
-const screenFrame: Pose = { pos: new Vector3(0, 1.42, 0.17), rot: rotX(degToRad(-10)) };
+const screenFrame: Pose = { pos: new Vector3(0, 1.42, 0.05), rot: rotX(degToRad(-10)) };
 
 
 function at(x: number, y: number, z: number): Pose {
